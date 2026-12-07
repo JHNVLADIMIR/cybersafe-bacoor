@@ -12,26 +12,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
     $password = (string) ($_POST['password'] ?? '');
+    $remoteIp = filter_var($_SERVER['REMOTE_ADDR'] ?? null, FILTER_VALIDATE_IP) ?: null;
+    $ipThrottled = login_ip_is_throttled($pdo, $remoteIp);
     $statement = $pdo->prepare('SELECT u.*, r.role_name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = ?');
     $statement->execute([$email]);
     $account = $statement->fetch();
-    if ($account && $account['status'] === 'approved' && password_verify($password, $account['password_hash'])) {
+    $dummyPasswordHash = '$2y$12$/c84jD7LNw/926d8.yUcN.Ho.tKkNYh/B6DB9.las/kF7KSnNXf9W';
+    $passwordMatches = password_verify($password, $account['password_hash'] ?? $dummyPasswordHash);
+    if ($account && $account['status'] === 'approved' && $passwordMatches && !$ipThrottled) {
+        $bcryptOptions = ['cost' => 12];
+        if (password_needs_rehash($account['password_hash'], PASSWORD_BCRYPT, $bcryptOptions)) {
+            $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+                ->execute([password_hash($password, PASSWORD_BCRYPT, $bcryptOptions), $account['id']]);
+        }
         $pdo->prepare('UPDATE users SET failed_attempts = 0 WHERE id = ?')->execute([$account['id']]);
         session_regenerate_id(true);
-        $_SESSION['user'] = ['id' => (int) $account['id'], 'full_name' => $account['full_name'], 'email' => $account['email'], 'role_name' => $account['role_name']];
+        unset($_SESSION['csrf_token']);
+        $_SESSION['_session_started_at'] = time();
+        $_SESSION['_last_activity_at'] = time();
+        $_SESSION['user'] = [
+            'id' => (int) $account['id'],
+            'full_name' => $account['full_name'],
+            'email' => $account['email'],
+            'role_name' => $account['role_name'],
+            'session_version' => (int) $account['session_version'],
+        ];
         log_action($pdo, (int) $account['id'], 'Login successful', 'Authentication');
         redirect($account['role_name'] === 'Administrator' ? 'admin/dashboard.php' : ($account['role_name'] === 'Cyber Desk Officer' ? 'officer/dashboard.php' : 'resident/dashboard.php'));
     }
-    if ($account && !in_array($account['status'], ['locked', 'suspended', 'rejected'], true)) {
-        $attempts = (int) $account['failed_attempts'] + 1;
-        $newStatus = $attempts >= 5 ? 'locked' : $account['status'];
-        $pdo->prepare('UPDATE users SET failed_attempts = ?, status = ? WHERE id = ?')->execute([$attempts, $newStatus, $account['id']]);
-        log_action($pdo, (int) $account['id'], 'Failed login attempt ' . $attempts, 'Authentication');
-        $error = $attempts >= 5 ? 'This account has been locked after five failed attempts. Contact an administrator.' : 'Email or password is incorrect, or the account is not approved.';
-    } else {
-        log_action($pdo, $account ? (int) $account['id'] : null, 'Failed login attempt', 'Authentication');
-        $error = 'Email or password is incorrect, or the account cannot sign in.';
+    if ($account && $account['status'] === 'approved' && !$ipThrottled) {
+        record_failed_login($pdo, (int) $account['id']);
     }
+    log_action(
+        $pdo,
+        $account ? (int) $account['id'] : null,
+        'Failed login attempt',
+        'Authentication'
+    );
+    $error = 'Unable to sign in with those details. Check your credentials or contact an administrator.';
 }
 $pageTitle = 'Sign in';
 require __DIR__ . '/includes/header.php';

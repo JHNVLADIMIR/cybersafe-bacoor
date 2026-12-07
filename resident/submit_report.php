@@ -14,12 +14,6 @@ require_once __DIR__ . '/../includes/auth.php';
 $user = require_role(['Resident']);
 $types = $pdo->query('SELECT id, type_name FROM incident_types ORDER BY type_name')->fetchAll();
 $errors = [];
-$allowedFiles = [
-    'jpg' => 'image/jpeg',
-    'jpeg' => 'image/jpeg',
-    'png' => 'image/png',
-    'pdf' => 'application/pdf',
-];
 $maxFileBytes = 5 * 1024 * 1024;
 $uploadDirectory = __DIR__ . '/../uploads/evidence/';
 
@@ -53,6 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $uploads = [];
     if (isset($_FILES['evidence']) && is_array($_FILES['evidence']['name'])) {
         $fileCount = count($_FILES['evidence']['name']);
+        if (!evidence_count_is_allowed($fileCount)) {
+            $errors[] = 'Attach no more than five evidence files to one report.';
+        }
         for ($index = 0; $index < $fileCount; $index++) {
             $errorCode = (int) ($_FILES['evidence']['error'][$index] ?? UPLOAD_ERR_NO_FILE);
             if ($errorCode === UPLOAD_ERR_NO_FILE) {
@@ -66,7 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $temporaryPath = (string) $_FILES['evidence']['tmp_name'][$index];
             $size = (int) $_FILES['evidence']['size'][$index];
             $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
-            if ($size <= 0 || $size > $maxFileBytes || !isset($allowedFiles[$extension]) ||
+            $expectedMime = evidence_mime_for_extension($extension);
+            if (!evidence_count_is_allowed($fileCount) || !evidence_size_is_allowed($size) || $expectedMime === null ||
                 !is_uploaded_file($temporaryPath)) {
                 $errors[] = e($originalName) . ' is not an allowed file type or exceeds 5 MB.';
                 continue;
@@ -75,13 +73,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // finfo inspects actual file bytes rather than trusting a browser-supplied MIME type.
             $fileInfo = new finfo(FILEINFO_MIME_TYPE);
             $detectedMime = $fileInfo->file($temporaryPath);
-            if ($detectedMime !== $allowedFiles[$extension]) {
+            $header = file_get_contents($temporaryPath, false, null, 0, 8);
+            if ($detectedMime !== $expectedMime || $header === false ||
+                !evidence_magic_matches($extension, $header)) {
                 $errors[] = e($originalName) . ' does not match its file extension.';
                 continue;
             }
             $uploads[] = [
                 'temporary_path' => $temporaryPath,
                 'extension' => $extension,
+                'mime_type' => $detectedMime,
+                'size' => $size,
             ];
         }
     }
@@ -117,7 +119,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Unable to allocate a unique report reference.');
             }
             $reportId = (int) $pdo->lastInsertId();
-            $insertEvidence = $pdo->prepare('INSERT INTO evidence_files (report_id, file_path) VALUES (?, ?)');
+            $insertEvidence = $pdo->prepare(
+                'INSERT INTO evidence_files
+                 (report_id, uploaded_by, file_path, file_size, mime_type, sha256_hash)
+                 VALUES (?, ?, ?, ?, ?, ?)'
+            );
 
             // Move each validated upload to a random, non-user-controlled filename.
             foreach ($uploads as $upload) {
@@ -127,7 +133,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new RuntimeException('Could not securely store an evidence file.');
                 }
                 $savedPaths[] = $destination;
-                $insertEvidence->execute([$reportId, 'uploads/evidence/' . $storedName]);
+                $sha256 = hash_file('sha256', $destination);
+                if ($sha256 === false) {
+                    throw new RuntimeException('Could not calculate the evidence integrity hash.');
+                }
+                $insertEvidence->execute([
+                    $reportId,
+                    $user['id'],
+                    'uploads/evidence/' . $storedName,
+                    $upload['size'],
+                    $upload['mime_type'],
+                    $sha256,
+                ]);
             }
             log_action($pdo, (int) $user['id'], 'Incident report submitted: ' . $reference, 'Incident reporting');
             $pdo->commit();

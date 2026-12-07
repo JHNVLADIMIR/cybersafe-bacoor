@@ -1,7 +1,2 @@
 Options -Indexes
-<FilesMatch "\.(php|php[0-9]?|phtml|phar|cgi|pl|asp|aspx|jsp|sh|exe)$">
-    Require all denied
-</FilesMatch>
-<FilesMatch ".*">
-    SetHandler default-handler
-</FilesMatch>
+Require all denied

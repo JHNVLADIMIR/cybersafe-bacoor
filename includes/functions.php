@@ -4,8 +4,95 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/policy.php';
+require_once __DIR__ . '/evidence.php';
+
+/**
+ * Hashes a password using bcrypt cost 12 for XAMPP portability.
+ */
+function hash_password(string $password): string
+{
+    return password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+}
+
+/**
+ * Enforces the application password length and bcrypt byte limit.
+ */
+function password_meets_policy(string $password): bool
+{
+    $length = mb_strlen($password, 'UTF-8');
+
+    return $length >= 12 && strlen($password) <= 72;
+}
+
+/**
+ * Masks an email address while retaining enough text for recognition.
+ */
+function mask_email(string $email): string
+{
+    [$localPart, $domain] = array_pad(explode('@', $email, 2), 2, '');
+    $visible = mb_substr($localPart, 0, 1);
+
+    return $domain === '' ? '•••' : $visible . '•••@' . $domain;
+}
+
+/**
+ * Masks a phone/contact value while retaining its final four characters.
+ */
+function mask_contact(string $contact): string
+{
+    $suffix = mb_substr($contact, -4);
+
+    return str_repeat('•', max(0, mb_strlen($contact) - mb_strlen($suffix))) . $suffix;
+}
+
+/**
+ * Returns a query-bound page number within the supplied result count.
+ */
+function page_number(mixed $value): int
+{
+    $page = filter_var($value, FILTER_VALIDATE_INT);
+
+    return $page !== false && $page !== null ? max(1, $page) : 1;
+}
+
+/**
+ * Renders accessible page links while preserving safe search/filter parameters.
+ *
+ * @param array<string, scalar|null> $parameters
+ */
+function render_pagination(int $total, int $perPage, int $currentPage, array $parameters = []): void
+{
+    $pageCount = (int) ceil($total / $perPage);
+    if ($pageCount <= 1) {
+        return;
+    }
+
+    echo '<nav class="server-pagination" aria-label="Pagination"><ul class="pagination">';
+    for ($page = 1; $page <= $pageCount; $page++) {
+        $query = http_build_query(array_merge($parameters, ['page' => $page]));
+        $active = $page === $currentPage;
+        echo '<li class="page-item' . ($active ? ' active' : '') . '"><a class="page-link" href="?' .
+            e($query) . '"' . ($active ? ' aria-current="page"' : '') . '>' . e($page) . '</a></li>';
+    }
+    echo '</ul></nav>';
+}
+
+/**
+ * Neutralizes spreadsheet formula prefixes in exported user-controlled cells.
+ */
+function csv_safe_value(mixed $value): string
+{
+    $text = (string) $value;
+    if (preg_match('/^[\s]*[=+\-@]/u', $text) === 1) {
+        return "'" . $text;
+    }
+
+    return $text;
+}
 
 /**
  * Escapes untrusted text for safe HTML output.
@@ -29,9 +116,53 @@ function flash(string $type, string $message): void
 function log_action(PDO $pdo, ?int $userId, string $action, string $module): void
 {
     $statement = $pdo->prepare(
-        'INSERT INTO audit_logs (user_id, action, module, created_at) VALUES (?, ?, ?, NOW())'
+        'INSERT INTO audit_logs (user_id, action, module, ip_address, user_agent, created_at)
+         VALUES (?, ?, ?, ?, ?, NOW())'
     );
-    $statement->execute([$userId, $action, $module]);
+    $ipAddress = filter_var($_SERVER['REMOTE_ADDR'] ?? null, FILTER_VALIDATE_IP) ?: null;
+    $userAgent = substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 512);
+    $statement->execute([$userId, $action, $module, $ipAddress, $userAgent]);
+}
+
+/**
+ * Applies a fixed per-IP failed-login limit over the previous fifteen minutes.
+ */
+function login_ip_is_throttled(PDO $pdo, ?string $ipAddress): bool
+{
+    if ($ipAddress === null) {
+        return false;
+    }
+
+    $statement = $pdo->prepare(
+        "SELECT COUNT(*) FROM audit_logs
+         WHERE module = 'Authentication' AND action LIKE 'Failed login%'
+           AND ip_address = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)"
+    );
+    $statement->execute([$ipAddress]);
+
+    return (int) $statement->fetchColumn() >= 20;
+}
+
+/**
+ * Atomically increments a failed-login counter and locks at the fifth attempt.
+ *
+ * @return array{attempts: int, status: string}
+ */
+function record_failed_login(PDO $pdo, int $userId): array
+{
+    $pdo->prepare(
+        "UPDATE users SET status = CASE WHEN failed_attempts >= 4 THEN 'locked' ELSE status END,
+         failed_attempts = failed_attempts + 1
+         WHERE id = ? AND status = 'approved'"
+    )->execute([$userId]);
+    $statement = $pdo->prepare('SELECT failed_attempts, status FROM users WHERE id = ?');
+    $statement->execute([$userId]);
+    $result = $statement->fetch();
+
+    return [
+        'attempts' => (int) ($result['failed_attempts'] ?? 0),
+        'status' => (string) ($result['status'] ?? 'missing'),
+    ];
 }
 
 /**

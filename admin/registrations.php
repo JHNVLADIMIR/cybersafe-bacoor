@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$id || !in_array($decision, ['approved', 'rejected'], true)) {
         $error = 'Choose a valid registration decision.';
     } else {
-        $update = $pdo->prepare("UPDATE users SET status = ?, failed_attempts = 0 WHERE id = ? AND status = 'pending' AND role_id = (SELECT id FROM roles WHERE role_name = 'Resident')");
+        $update = $pdo->prepare("UPDATE users SET status = ?, failed_attempts = 0, session_version = session_version + 1 WHERE id = ? AND status = 'pending' AND role_id = (SELECT id FROM roles WHERE role_name = 'Resident')");
         $update->execute([$decision, $id]);
         if ($update->rowCount() === 1) {
             log_action($pdo, (int) $user['id'], 'Registration ' . $decision . ' for user ' . $id, 'Account management');

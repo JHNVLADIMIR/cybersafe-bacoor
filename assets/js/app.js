@@ -45,6 +45,36 @@
         });
     });
 
+    document.querySelectorAll('[data-password-strength]').forEach((input) => {
+        const container = input.closest('.form-floating').nextElementSibling;
+        const bar = container.querySelector('[data-password-strength-bar]');
+        const label = container.querySelector('[data-password-strength-label]');
+        const updateStrength = () => {
+            const password = input.value;
+            const score = [
+                password.length >= 12,
+                /[a-z]/.test(password),
+                /[A-Z]/.test(password),
+                /\d/.test(password),
+                /[^A-Za-z0-9]/.test(password),
+            ].filter(Boolean).length;
+            const text = password.length === 0
+                ? 'Use 12 or more characters with a mix of character types.'
+                : score < 3 ? 'Weak password' : score < 4 ? 'Fair password' : score < 5 ? 'Good password' : 'Strong password';
+            const color = score < 3 ? '#ef4444' : score < 4 ? '#f59e0b' : '#10b981';
+            bar.style.width = `${score * 20}%`;
+            bar.style.backgroundColor = color;
+            label.textContent = text;
+            container.setAttribute('aria-valuenow', String(score));
+        };
+        container.setAttribute('role', 'meter');
+        container.setAttribute('aria-valuemin', '0');
+        container.setAttribute('aria-valuemax', '5');
+        container.setAttribute('aria-label', 'Password strength');
+        input.addEventListener('input', updateStrength);
+        updateStrength();
+    });
+
     document.querySelectorAll('[data-confirm]').forEach((button) => {
         button.addEventListener('click', async (event) => {
             if (typeof Swal === 'undefined') return;
@@ -91,7 +121,8 @@
             feedback.textContent = '';
             const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
             const maxBytes = 5 * 1024 * 1024;
-            let hasErrors = false;
+            let hasErrors = input.files.length > 5;
+            if (hasErrors) feedback.textContent = 'Select no more than five evidence files.';
             Array.from(input.files || []).forEach((file) => {
                 if (!allowed.includes(file.type) || file.size > maxBytes) {
                     hasErrors = true;
