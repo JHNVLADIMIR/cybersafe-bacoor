@@ -40,8 +40,9 @@ if ($roleName === 'Resident') {
     <nav class="sidebar-nav">
         <?php foreach ($navItems as [$path, $icon, $label]): ?>
             <?php $active = ($_SERVER['PHP_SELF'] ?? '') === '/cirs/' . $path; ?>
-            <a class="nav-link<?= $active ? ' active' : '' ?>" href="/cirs/<?= e($path) ?>">
+            <a class="nav-link<?= $active ? ' active' : '' ?>" href="/cirs/<?= e($path) ?>"<?= $active ? ' aria-current="page"' : '' ?>>
                 <i class="bi bi-<?= e($icon) ?>" aria-hidden="true"></i><span><?= e($label) ?></span>
+                <?php if ($label === 'My reports' && $unreadNotifications > 0): ?><span class="badge rounded-pill text-bg-primary ms-auto" aria-label="<?= e($unreadNotifications) ?> unread case updates"><?= e($unreadNotifications) ?></span><?php endif; ?>
             </a>
         <?php endforeach; ?>
     </nav>
