@@ -14,27 +14,32 @@ A PHP 8 and MySQL web application for secure cyber incident reporting and awaren
 
 1. Place this project at `C:\xampp\htdocs\cirs`.
 2. Start Apache and MySQL from the XAMPP Control Panel.
-3. Import the database schema from the project directory:
+3. Optionally copy `.env.example` to `.env` and set `CIRS_DB_HOST`, `CIRS_DB_NAME`, `CIRS_DB_USER`, and `CIRS_DB_PASSWORD`. For the XAMPP default root account, the unmodified example is suitable. `.env` is ignored by Git.
+4. Import the database schema from the project directory:
 
    ```powershell
-   Set-Location C:\xampp\htdocs\cirs
-   C:\xampp\mysql\bin\mysql.exe -u root < database\schema.sql
+   cmd /c "cd /d C:\xampp\htdocs\cirs && C:\xampp\mysql\bin\mysql.exe -u root < database\schema.sql"
    ```
 
-   If the command-line import is unavailable, import `database\schema.sql` using [phpMyAdmin](http://localhost/phpmyadmin).
-4. Confirm the schema import:
+   If the command-line import is unavailable, import `database\schema.sql` using [phpMyAdmin](http://localhost/phpmyadmin). If upgrading the older CIRS schema instead of creating a fresh database, apply `database\migrations\001_security_hardening.sql` exactly once:
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root -e "source C:/xampp/htdocs/cirs/database/migrations/001_security_hardening.sql"
+   ```
+
+5. Confirm the schema import:
 
    ```powershell
    C:\xampp\mysql\bin\mysql.exe -u root -e "USE cirs_db; SHOW TABLES;"
    ```
 
-5. Open [http://localhost/cirs/](http://localhost/cirs/).
+6. Open [http://localhost/cirs/](http://localhost/cirs/).
 
-The default connection is configured in `config/db.php`: host `localhost`, database `cirs_db`, user `root`, and an empty password. Change it there if your local MySQL credentials differ. Do not use the empty-password defaults on a public server.
+Database defaults are read by `config/db.php`: host `localhost`, database `cirs_db`, user `root`, and an empty password. Do not use the empty-password defaults on a public server. Production deployment requires TLS, a dedicated least-privilege DB account, protected environment configuration, and a reviewed retention policy.
 
 ## Demo accounts
 
-All three seeded accounts use `Password123!`.
+All three seeded accounts use `Password123!`. Change these demo credentials before exposing any installation beyond a trusted local machine.
 
 | Role | Email |
 | --- | --- |
@@ -51,8 +56,33 @@ New resident registrations are pending until an administrator approves them. An 
 - Resident profile management, incident submission, private report tracking, evidence attachments, and advisories
 - Officer case review, status history, agency referrals, advisory publishing, and handled-case summaries
 - Administrator registration approvals, account and role management, incident types, case statistics, and audit history
-- JPG/JPEG, PNG, and PDF evidence only, up to 5 MB per file; uploaded names are replaced with random identifiers
+- JPG/JPEG, PNG, and PDF evidence only, up to 5 MB per file; extension, MIME, and file signature are checked; uploaded names are replaced with random identifiers; downloads require case access and are SHA-256 verified
+- IP/user-agent audit context, per-IP authentication throttling, session expiry, account session-version invalidation, privacy notice consent, and CSV audit/case-summary exports
 - Responsive dashboard layout, theme toggle, and role-aware navigation
+
+## Database upgrade and demo data
+
+- Fresh installation: import `database/schema.sql`.
+- Existing schema: take a database backup, then apply `database/migrations/001_security_hardening.sql` once. The migration is intentionally not idempotent.
+- Optional screenshot cases: import `database/seed_demo.sql` after the demo accounts exist. It adds 12 fake cases and sample case-history/referral records; it does not add fake evidence files.
+
+## Upload configuration
+
+The application enforces a 5 MiB limit per file and up to five files per report. XAMPP PHP also needs upload limits at least as large as the maximum request size; review `C:\xampp\php\php.ini` and set `file_uploads=On`, `upload_max_filesize=5M`, `post_max_size=30M`, and `max_file_uploads=5`. Restart Apache after editing `php.ini`.
+
+Evidence and application logs are private to the application. The Apache `.htaccess` rules must be honored (`AllowOverride` enabled); if using another web server, configure equivalent deny and no-execution rules. A production deployment should move evidence outside the document root.
+
+## Tests
+
+Run the lightweight regression checks from PowerShell:
+
+```powershell
+C:\xampp\php\php.exe tests\run.php
+```
+
+The lockout check uses a temporary test account inside a database transaction and rolls the row back. These checks complement, but do not replace, a full browser-based workflow, penetration test, or automated accessibility audit.
+
+See [docs/AUDIT.md](docs/AUDIT.md), [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md), and [docs/SCREENSHOT_GUIDE.md](docs/SCREENSHOT_GUIDE.md) for audit scope, current checks, limitations, and screenshot steps.
 
 ## Folder structure
 
@@ -63,17 +93,23 @@ cirs/
 │   ├── css/theme.css        # Light/dark design system
 │   └── js/app.js            # Shared frontend interactions
 ├── config/db.php           # PDO configuration
-├── database/schema.sql     # Database schema and demo seeds
-├── includes/                # Authentication, CSRF, helpers, and layout
+├── database/
+│   ├── schema.sql           # Fresh-install schema and demo accounts
+│   ├── migrations/          # One-time upgrade script for older installs
+│   └── seed_demo.sql        # Optional 12-case screenshot data
+├── docs/                    # Audit, test results, and screenshot guide
+├── includes/                # Security, authorization, CSRF, helpers, and layout
 ├── officer/                 # Case and advisory management pages
 ├── resident/                # Resident reporting and profile pages
+├── storage/logs/            # Private error logs
+├── tests/                   # PHP security regression checks
 ├── uploads/evidence/        # Private evidence storage (.htaccess protected)
 ├── index.php                # Public landing page
 ├── login.php                # Sign-in
 └── register.php             # Resident registration
 ```
 
-The evidence directory includes an Apache `.htaccess` rule to prevent script execution. Keep Apache's override rules enabled for this directory and do not expose its contents through a separate static file server.
+The evidence directory includes an Apache `.htaccess` deny rule. Evidence links use `download_evidence.php`, which checks access and integrity before streaming. Keep Apache overrides enabled for this directory and do not expose its contents through a separate static file server.
 
 ## GitHub
 
