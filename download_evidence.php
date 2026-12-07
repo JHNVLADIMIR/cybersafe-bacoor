@@ -11,6 +11,7 @@ if (!$evidenceId) {
 }
 
 $sql = 'SELECT ef.id, ef.file_path, ef.file_size, ef.mime_type, ef.sha256_hash,
+               ef.provenance_status,
                ir.id AS report_id, ir.reporter_id, ir.reference_no
         FROM evidence_files ef JOIN incident_reports ir ON ir.id = ef.report_id
         WHERE ef.id = ?';
@@ -25,6 +26,11 @@ $evidence = $statement->fetch();
 if (!$evidence || !can_view_report($user, (int) $evidence['reporter_id'])) {
     http_response_code(404);
     exit('Evidence not found.');
+}
+if (!evidence_provenance_is_downloadable($evidence['provenance_status'])) {
+    log_action($pdo, (int) $user['id'], 'Unverified legacy evidence download denied: ' . $evidenceId, 'Evidence');
+    http_response_code(410);
+    exit('This legacy evidence is unavailable until it can be verified.');
 }
 
 $evidenceDirectory = realpath(__DIR__ . '/uploads/evidence');

@@ -45,3 +45,11 @@ function evidence_count_is_allowed(int $count): bool
 {
     return $count >= 0 && $count <= 5;
 }
+
+/**
+ * Allows download only for newly verified or successfully backfilled evidence.
+ */
+function evidence_provenance_is_downloadable(string $status): bool
+{
+    return in_array($status, ['verified', 'legacy_verified'], true);
+}

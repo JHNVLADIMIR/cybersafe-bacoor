@@ -37,7 +37,7 @@ $pageTitle = 'Reset user password';
 require __DIR__ . '/../includes/header.php';
 ?>
 <div class="page-heading"><div><span class="eyebrow">ACCOUNT RECOVERY</span><h1>Reset password</h1><p>Set a temporary password for <?= e($account['full_name']) ?> (<?= e(mask_email($account['email'])) ?>).</p></div></div>
-<section class="form-card" style="max-width:640px">
+<section class="form-card content-form-narrow">
     <?php if ($error !== ''): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
     <p class="form-text mb-3">Share the new password with the user through a verified, private channel. The portal does not send email.</p>
     <form method="post" class="needs-validation" novalidate>

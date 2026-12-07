@@ -21,10 +21,12 @@ A PHP 8 and MySQL web application for secure cyber incident reporting and awaren
    cmd /c "cd /d C:\xampp\htdocs\cirs && C:\xampp\mysql\bin\mysql.exe -u root < database\schema.sql"
    ```
 
-   If the command-line import is unavailable, import `database\schema.sql` using [phpMyAdmin](http://localhost/phpmyadmin). If upgrading the older CIRS schema instead of creating a fresh database, apply `database\migrations\001_security_hardening.sql` exactly once:
+   If the command-line import is unavailable, import `database\schema.sql` using [phpMyAdmin](http://localhost/phpmyadmin). If upgrading the older CIRS schema instead of creating a fresh database, apply migrations `001` and `002` exactly once, in order, then run the evidence verification backfill:
 
    ```powershell
    C:\xampp\mysql\bin\mysql.exe -u root -e "source C:/xampp/htdocs/cirs/database/migrations/001_security_hardening.sql"
+   C:\xampp\mysql\bin\mysql.exe -u root -e "source C:/xampp/htdocs/cirs/database/migrations/002_evidence_provenance_status.sql"
+   C:\xampp\php\php.exe C:\xampp\htdocs\cirs\database\backfill_evidence.php
    ```
 
 5. Confirm the schema import:
@@ -63,7 +65,7 @@ New resident registrations are pending until an administrator approves them. An 
 ## Database upgrade and demo data
 
 - Fresh installation: import `database/schema.sql`.
-- Existing schema: take a database backup, then apply `database/migrations/001_security_hardening.sql` once. The migration is intentionally not idempotent.
+- Existing schema: take a database backup, apply migrations `001` and `002` once, in order, then run `database/backfill_evidence.php`. The migrations are intentionally not idempotent. Backfill verifies legacy files and records recoverable metadata; missing or invalid files are explicitly marked unavailable and cannot be downloaded.
 - Optional screenshot cases: import `database/seed_demo.sql` after the demo accounts exist. It adds 12 fake cases and sample case-history/referral records; it does not add fake evidence files.
 
 ## Upload configuration

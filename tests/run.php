@@ -50,6 +50,9 @@ check_result('upload rejects a fake PNG extension', !evidence_magic_matches('png
 check_result('upload permits exactly 5 MB', evidence_size_is_allowed(5 * 1024 * 1024));
 check_result('upload permits up to five evidence files', evidence_count_is_allowed(5));
 check_result('upload rejects more than five evidence files', !evidence_count_is_allowed(6));
+check_result('verified evidence can be downloaded', evidence_provenance_is_downloadable('verified'));
+check_result('unverified legacy evidence cannot be downloaded', !evidence_provenance_is_downloadable('legacy_pending'));
+check_result('unavailable evidence cannot be downloaded', !evidence_provenance_is_downloadable('unavailable'));
 
 check_result('HTML output escapes XSS payload', e('<script>alert(1)</script>') === '&lt;script&gt;alert(1)&lt;/script&gt;');
 check_result('CSV export neutralizes formula prefix', csv_safe_value('=1+1') === "'=1+1");

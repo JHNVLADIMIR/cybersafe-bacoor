@@ -13,7 +13,7 @@ $pageTitle = 'Report statistics';
 require __DIR__ . '/../includes/header.php';
 ?>
 <div class="page-heading"><div><span class="eyebrow">SYSTEM INSIGHTS</span><h1>Report statistics</h1><p>Case volume and outcomes across the incident reporting system.</p></div></div>
-<div class="row g-4"><div class="col-lg-6"><section class="surface-card"><h2>Reports by incident type</h2><div style="height:300px" class="mt-3"><canvas id="typeChart" aria-label="Reports by incident type"></canvas></div></section></div><div class="col-lg-6"><section class="surface-card"><h2>Reports by status</h2><div style="height:300px" class="mt-3"><canvas id="statusChart" aria-label="Reports by current status"></canvas></div></section></div><div class="col-12"><section class="surface-card"><h2>Reports per month</h2><div style="height:300px" class="mt-3"><canvas id="monthChart" aria-label="Reports submitted per month"></canvas></div></section></div></div>
+<div class="row g-4"><div class="col-lg-6"><section class="surface-card"><h2>Reports by incident type</h2><div class="chart-container mt-3"><canvas id="typeChart" aria-label="Reports by incident type"></canvas></div></section></div><div class="col-lg-6"><section class="surface-card"><h2>Reports by status</h2><div class="chart-container mt-3"><canvas id="statusChart" aria-label="Reports by current status"></canvas></div></section></div><div class="col-12"><section class="surface-card"><h2>Reports per month</h2><div class="chart-container mt-3"><canvas id="monthChart" aria-label="Reports submitted per month"></canvas></div></section></div></div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script nonce="<?= e(csp_nonce()) ?>">
 document.addEventListener('DOMContentLoaded', () => {

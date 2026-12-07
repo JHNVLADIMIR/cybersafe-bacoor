@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS evidence_files (
     file_size INT UNSIGNED NOT NULL,
     mime_type VARCHAR(80) NOT NULL,
     sha256_hash CHAR(64) NOT NULL,
+    provenance_status ENUM('verified','legacy_pending','legacy_verified','unavailable') NOT NULL DEFAULT 'verified',
     uploaded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_evidence_report FOREIGN KEY (report_id) REFERENCES incident_reports(id) ON DELETE CASCADE,
     CONSTRAINT fk_evidence_uploader FOREIGN KEY (uploaded_by) REFERENCES users(id)

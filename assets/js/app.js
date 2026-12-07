@@ -61,9 +61,7 @@
             const text = password.length === 0
                 ? 'Use 12 or more characters with a mix of character types.'
                 : score < 3 ? 'Weak password' : score < 4 ? 'Fair password' : score < 5 ? 'Good password' : 'Strong password';
-            const color = score < 3 ? '#ef4444' : score < 4 ? '#f59e0b' : '#10b981';
-            bar.style.width = `${score * 20}%`;
-            bar.style.backgroundColor = color;
+            container.dataset.strength = String(score);
             label.textContent = text;
             container.setAttribute('aria-valuenow', String(score));
         };

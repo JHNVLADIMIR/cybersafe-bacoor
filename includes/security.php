@@ -17,7 +17,11 @@ if (!headers_sent()) {
         "Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; " .
         "frame-ancestors 'none'; form-action 'self'; img-src 'self' data:; " .
         "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; " .
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; " .
+        "style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; " .
+        "style-src-elem 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net " .
+        "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' " .
+        "'sha256-4Hp34kejS2ebnG2znG00qXJODVa0mXDBGtDnbB1o+dk='; " .
+        "style-src-attr 'unsafe-inline'; " .
         "script-src 'self' 'nonce-{$cspNonce}' https://cdn.jsdelivr.net; connect-src 'self'"
     );
     if ($isHttps) {

@@ -52,9 +52,9 @@ require __DIR__ . '/../includes/header.php';
         <h2><?= e($total) ?> reports</h2>
         <form method="get" class="d-flex flex-wrap gap-2" role="search" aria-label="Filter incident reports">
             <label class="visually-hidden" for="reportSearch">Search reports</label>
-            <input class="form-control form-control-sm" id="reportSearch" name="q" style="max-width:200px" placeholder="Reference, title, resident" value="<?= e($search) ?>">
+            <input class="form-control form-control-sm search-control-200" id="reportSearch" name="q" placeholder="Reference, title, resident" value="<?= e($search) ?>">
             <label class="visually-hidden" for="reportStatus">Filter by status</label>
-            <select class="form-select form-select-sm" id="reportStatus" name="status" style="max-width:155px">
+            <select class="form-select form-select-sm search-control-155" id="reportStatus" name="status">
                 <option value="">All statuses</option>
                 <?php foreach ($allowedStatuses as $status): ?><option value="<?= e($status) ?>"<?= $statusFilter === $status ? ' selected' : '' ?>><?= e($status) ?></option><?php endforeach; ?>
             </select>

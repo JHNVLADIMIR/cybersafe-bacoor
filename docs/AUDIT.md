@@ -47,11 +47,14 @@ No confirmed high-severity defects remain in the locally verified scope. Product
 
 ### Medium
 
-1. **Inline style CSP allowance remains.** `style-src 'unsafe-inline'` is currently retained for existing style attributes and chart sizing. The script policy uses a response nonce and no longer needs `unsafe-inline` for scripts. Remove inline style attributes and then remove the style exception before internet-facing deployment.
-2. **Retention is not automated or formally approved.** The privacy notice says the barangay DPO must set a retention schedule; no automatic deletion/archival is implemented because a case retention period requires policy approval.
-3. **Legacy evidence lacks provenance fields.** The one-time migration leaves pre-existing `uploaded_by`, MIME, size, and SHA-256 values NULL. Such files remain access-controlled but cannot receive retroactive provenance verification; re-upload or documented manual verification is required.
-4. **Audit immutability is application-level only.** No application route edits/deletes audit rows, but a database administrator can still alter them. Production should use a least-privilege app account and an external append-only log destination.
-5. **Account throttle is deliberately coarse.** Five failures lock an account and a per-IP threshold limits bursts; shared NAT addresses may affect unrelated users, while distributed attempts are not rate-limited by a dedicated gateway. Tune thresholds and add edge-level rate limiting in production.
+1. **Retention is not formally approved or automated.** The notice requires a barangay DPO-approved retention schedule. No purge duration is guessed because automatically deleting incident records/evidence without the barangay's case-retention policy risks unlawful or premature destruction. This remains a production governance prerequisite, not a value the code can safely choose.
+
+### Remediated during follow-up
+
+1. Application-authored inline `style` attributes and DOM style mutations were replaced with stylesheet classes. Script policy uses a per-response nonce and does not permit inline scripts. Chart.js sets canvas styles at runtime, so the policy scopes inline-style permission to `style-src-attr`; replacing this Chart.js behavior is still required for a zero-inline-style deployment.
+2. Migration `002` marks pre-existing evidence as `legacy_pending`; the CLI backfill verifies paths, extension, MIME, size, signature and SHA-256, records the reporter as uploader (the original application accepted evidence only from residents), and marks unverifiable files unavailable. The download route denies pending/unavailable files. The current local database had zero legacy evidence rows.
+3. Audit rows have no update/delete application route. A production database account should still be least-privilege and forward logs to an external append-only destination.
+4. Account lockout and IP limiting are in place; shared-NAT tuning and edge-level distributed rate limiting remain production gateway concerns.
 
 ### Low
 
@@ -59,24 +62,24 @@ No confirmed high-severity defects remain in the locally verified scope. Product
 2. The Apache upload/log protections require `.htaccess` to be honored. Move evidence outside the document root and configure equivalent server rules outside XAMPP.
 3. Download access logging records each event in the application DB, but no signed chain-of-custody manifest or externally trusted timestamp is produced.
 
-## Scorecard (0–10)
+## Scorecard (0-10)
 
 Scores reflect implemented source and the local checks recorded in `docs/TEST_RESULTS.md`, not independent certification.
 
 | Category | Before | After | Evidence and remaining gap |
 |---|---:|---:|---|
-| Security | 5 | 8 | `includes/security.php:10-85`, `includes/auth.php:15-64`, `login.php:10-40`, `includes/evidence.php:8-47`, `download_evidence.php:7-65`. Nonce CSP covers scripts; style CSP exception, retention, and production hardening remain. |
+| Security | 5 | 8 | `includes/security.php:10-85`, `includes/auth.php:15-64`, `login.php:10-40`, `includes/evidence.php:8-54`, `download_evidence.php:7-70`. Scripts use a nonce and application-authored styles are externalized; Chart.js requires a scoped inline-style attribute exception. Retention approval, least-privilege deployment, and external append-only logs remain. |
 | Business-rule compliance | 7 | 9 | `register.php:9-46`, `admin/registrations.php:8-25`, `resident/submit_report.php:22-159`, `resident/view_report.php:9-48`, `officer/case.php`, `officer/referral.php`, `officer/summary.php`. Reference tracking and unread updates are in `resident/my_reports.php:9-68`. |
-| Database design | 6 | 9 | `database/schema.sql:2-112`, `database/migrations/001_security_hardening.sql:1-23`. InnoDB/utf8mb4, FKs, unique/index constraints, enums, and report transaction; migrated legacy evidence still lacks provenance. |
+| Database design | 6 | 9 | `database/schema.sql:2-113`, `database/migrations/001_security_hardening.sql:1-23`, `database/migrations/002_evidence_provenance_status.sql:1-11`. InnoDB/utf8mb4, FKs, unique/index constraints, enums, and provenance-aware legacy migration. |
 | Code quality/architecture | 5 | 8 | Shared functions/policy/evidence in `includes/functions.php:12-187`, `includes/policy.php:8-26`, `includes/evidence.php:8-51`; procedural style avoids unnecessary framework dependencies. Some older page formatting/repetition remains. |
 | UI/UX | 7 | 8 | Tokens at `assets/css/theme.css:4-39`, breakpoints at `assets/css/theme.css:221-259`, resident search at `resident/my_reports.php:59-68`, password meter at `assets/js/app.js:38-66`. Full cross-browser regression not completed. |
 | Accessibility | 5 | 7 | Skip link `includes/header.php:37-38`, focus and reduced motion `assets/css/theme.css:48,258-259`, labels and feedback in forms. Full WCAG contrast/assistive-technology audit is outstanding. |
 | Performance | 6 | 8 | Server pagination/search: `officer/reports.php:9-69`, `resident/my_reports.php:9-68`, `admin/audit_logs.php:8-48`; indexes `database/schema.sql:50-51,108-110`. Admin user list and some secondary screens remain unpaginated; no load test. |
 | Error handling/logging | 5 | 8 | Generic exception response and protected log location `includes/security.php:48-88`; audit IP/UA `includes/functions.php:116-127`. Operational rotation, monitoring, and retention need deployment policy. |
 | Documentation | 4 | 9 | Setup and limits in `README.md`; source summaries, compliance, and remaining gaps in this file and `docs/TEST_RESULTS.md`; the DPO policy itself is external. |
-| Testability | 3 | 8 | `tests/run.php:1-92` contains 28 checks; full local browser flow is recorded in `docs/TEST_RESULTS.md`. No CI pipeline or full PHPUnit/integration matrix. |
+| Testability | 3 | 8 | `tests/run.php:1-92` contains 31 checks; full local browser flow is recorded in `docs/TEST_RESULTS.md`. No CI pipeline or full PHPUnit/integration matrix. |
 
-Categories below 9 remain below that target for the reasons shown, rather than being represented as fully certified. Highest value next steps: remove inline style policy exception, approve retention controls, complete accessibility/device checks, and deploy with a least-privilege account, TLS, and off-host logs.
+Categories below 9 remain below that target for the reasons shown, rather than being represented as fully certified. Highest value next steps: obtain the DPO-approved retention schedule, complete accessibility/device checks, and deploy with a least-privilege account, TLS, and off-host logs.
 
 ## Sources and access notes
 
