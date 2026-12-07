@@ -17,7 +17,9 @@
     --shadow: 0 12px 32px rgba(15, 23, 42, .06);
     --sidebar-width: 258px;
     --bs-body-color: var(--text);
+    --bs-body-color-rgb: 15, 23, 42;
     --bs-body-bg: var(--background);
+    --bs-body-bg-rgb: 248, 250, 252;
     --bs-secondary-color: var(--muted);
     --bs-secondary-bg: var(--surface-muted);
     --bs-tertiary-color: var(--muted);
@@ -35,6 +37,8 @@
     --muted: #94a3b8;
     --border: #263449;
     --shadow: 0 12px 32px rgba(0, 0, 0, .22);
+    --bs-body-color-rgb: 241, 245, 249;
+    --bs-body-bg-rgb: 11, 17, 32;
 }
 * { box-sizing: border-box; }
 body { background: var(--background); color: var(--text); font-family: Inter, sans-serif; font-size: 14px; min-height: 100vh; transition: background .2s, color .2s; }
@@ -49,6 +53,10 @@ button, a, input, select, textarea { transition: color .18s ease, background-col
 .form-control, .form-select { background-color: var(--surface); border-color: var(--border); border-radius: 10px; color: var(--text); }
 .form-control:focus, .form-select:focus { background-color: var(--surface); border-color: var(--primary); color: var(--text); box-shadow: 0 0 0 .22rem rgba(79, 70, 229, .13); }
 .form-floating > label { color: var(--muted); }
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-control:-webkit-autofill ~ label,
+.form-floating > .form-select ~ label { color: var(--muted); }
 .alert { border: 0; border-radius: 12px; }
 .sidebar { background: var(--surface); border-right: 1px solid var(--border); bottom: 0; display: flex; flex-direction: column; left: 0; padding: 22px 16px; position: fixed; top: 0; width: var(--sidebar-width); z-index: 1031; }
 .brand-lockup { align-items: center; color: var(--text); display: inline-flex; gap: 11px; }
