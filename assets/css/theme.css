@@ -16,6 +16,14 @@
     --border: #e2e8f0;
     --shadow: 0 12px 32px rgba(15, 23, 42, .06);
     --sidebar-width: 258px;
+    --bs-body-color: var(--text);
+    --bs-body-bg: var(--background);
+    --bs-secondary-color: var(--muted);
+    --bs-secondary-bg: var(--surface-muted);
+    --bs-tertiary-color: var(--muted);
+    --bs-tertiary-bg: var(--surface-muted);
+    --bs-border-color: var(--border);
+    --bs-emphasis-color: var(--text);
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 [data-theme="dark"] {
