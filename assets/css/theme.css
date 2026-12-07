@@ -138,6 +138,7 @@ button, a, input, select, textarea { transition: color .18s ease, background-col
 .hero-copy h1 { font-size: clamp(42px, 5vw, 66px); font-weight: 750; letter-spacing: -.065em; line-height: 1.08; margin: 12px 0 19px; }
 .hero-copy h1 span { color: var(--primary); }
 .hero-copy > p { color: var(--muted); font-size: 16px; line-height: 1.8; max-width: 550px; }
+.hero-copy > .hero-tagline { color: var(--text); font-size: 16px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
 .hero-proof { align-items: center; display: flex; gap: 10px; margin-top: 34px; }
 .proof-icon { align-items: center; background: #e0e7ff; border-radius: 10px; color: var(--primary); display: flex; height: 39px; justify-content: center; width: 39px; }
 .hero-proof strong, .hero-proof small { display: block; }

@@ -11,6 +11,7 @@ require __DIR__ . '/includes/header.php';
     <div class="hero-copy">
         <span class="eyebrow"><i class="bi bi-shield-check me-2"></i>BARANGAY POBLACION · BACOOR</span>
         <h1>A safer digital community starts with <span>speaking up.</span></h1>
+        <p class="hero-tagline">Report cyber incidents. Track cases. Stay safe online.</p>
         <p>Report cyber incidents securely, follow your case, and get timely alerts to help protect your neighbors.</p>
         <div class="d-flex flex-wrap gap-3 mt-4">
             <a class="btn btn-primary btn-lg" href="/cirs/register.php">Create resident account <i class="bi bi-arrow-up-right ms-2"></i></a>
