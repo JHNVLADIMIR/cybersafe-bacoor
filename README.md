@@ -1,4 +1,6 @@
-# Cybersecurity Incident Reporting System (CIRS)
+# Poblacion Cyber Safety Portal
+
+**Report cyber incidents. Track cases. Stay safe online.**
 
 A PHP 8 and MySQL web application for secure cyber incident reporting and awareness in Barangay Poblacion, Bacoor, Cavite. It uses procedural PHP with PDO, Bootstrap 5, vanilla JavaScript, and Chart.js.
 

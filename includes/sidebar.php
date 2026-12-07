@@ -34,7 +34,7 @@ if ($roleName === 'Resident') {
 <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
     <a class="brand-lockup" href="/cirs/<?= e($roleName === 'Administrator' ? 'admin/dashboard.php' : ($roleName === 'Cyber Desk Officer' ? 'officer/dashboard.php' : 'resident/dashboard.php')) ?>">
         <span class="brand-mark"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></span>
-        <span><strong>CIRS</strong><small>Barangay Poblacion</small></span>
+        <span><strong>Poblacion Cyber Safety</strong><small>Incident Reporting Portal</small></span>
     </a>
     <div class="sidebar-label">WORKSPACE</div>
     <nav class="sidebar-nav">

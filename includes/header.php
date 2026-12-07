@@ -7,7 +7,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 $user = current_user();
-$pageTitle = $pageTitle ?? 'Cybersecurity Incident Reporting System';
+$pageTitle = $pageTitle ?? 'Poblacion Cyber Safety Portal';
 $isPublicPage = $user === null;
 ?>
 <!doctype html>
@@ -16,7 +16,7 @@ $isPublicPage = $user === null;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8fafc">
-    <title><?= e($pageTitle) ?> | CIRS</title>
+    <title><?= e($pageTitle) ?> | Poblacion Cyber Safety Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@ $isPublicPage = $user === null;
     <header class="public-topbar">
         <a class="brand-lockup" href="/cirs/index.php">
             <span class="brand-mark"><i class="bi bi-shield-lock-fill"></i></span>
-            <span><strong>CIRS</strong><small>Barangay Poblacion</small></span>
+            <span><strong>Poblacion Cyber Safety</strong><small>Incident Reporting Portal</small></span>
         </a>
         <nav class="public-nav">
             <a href="/cirs/index.php#how-to-report">How it works</a>

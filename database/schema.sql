@@ -109,6 +109,6 @@ INSERT IGNORE INTO incident_types (type_name, description) VALUES
 
 -- These are password_hash('Password123!', PASSWORD_DEFAULT) hashes generated with PHP 8.
 INSERT IGNORE INTO users (role_id, full_name, email, password_hash, contact_no, address, status) VALUES
-    (1, 'CIRS Administrator', 'admin@cirs.local', '$2y$10$5NdEQ8w0us0n8ZwvaiHB7ezV6n/rvit3uZg.rvYLXPtCI19vSCdse', '09000000001', 'Barangay Poblacion, Bacoor, Cavite', 'approved'),
+    (1, 'Poblacion Portal Administrator', 'admin@cirs.local', '$2y$10$5NdEQ8w0us0n8ZwvaiHB7ezV6n/rvit3uZg.rvYLXPtCI19vSCdse', '09000000001', 'Barangay Poblacion, Bacoor, Cavite', 'approved'),
     (2, 'Cyber Desk Officer', 'officer@cirs.local', '$2y$10$5NdEQ8w0us0n8ZwvaiHB7ezV6n/rvit3uZg.rvYLXPtCI19vSCdse', '09000000002', 'Barangay Poblacion, Bacoor, Cavite', 'approved'),
     (3, 'Sample Resident', 'resident@cirs.local', '$2y$10$5NdEQ8w0us0n8ZwvaiHB7ezV6n/rvit3uZg.rvYLXPtCI19vSCdse', '09000000003', 'Barangay Poblacion, Bacoor, Cavite', 'approved');

@@ -1,6 +1,6 @@
 <?php
 /**
- * Public CIRS landing page with reporting steps and latest scam advisories.
+ * Public landing page with reporting steps and latest scam advisories.
  */
 require_once __DIR__ . '/includes/functions.php';
 $pageTitle = 'Cyber safety starts here';
@@ -42,5 +42,5 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($advisories as $advisory): ?><div class="col-md-4"><article class="alert-card"><span class="category-pill"><?= e($advisory['category']) ?></span><h3><?= e($advisory['title']) ?></h3><p><?= e(mb_strimwidth($advisory['body'], 0, 130, '...')) ?></p><small><?= e(date('M j, Y', strtotime($advisory['posted_at']))) ?></small></article></div><?php endforeach; ?>
     </div>
 </section>
-<footer class="public-footer"><div class="brand-lockup"><span class="brand-mark"><i class="bi bi-shield-lock-fill"></i></span><span><strong>CIRS</strong><small>Barangay Poblacion</small></span></div><p>Need to escalate a cybercrime? Contact <strong>PNP-ACG</strong>, the <strong>NBI</strong>, or <strong>DICT</strong> through their official channels.</p><span>© <?= e(date('Y')) ?> Cybersecurity Incident Reporting System</span></footer>
+<footer class="public-footer"><div class="brand-lockup"><span class="brand-mark"><i class="bi bi-shield-lock-fill"></i></span><span><strong>Poblacion Cyber Safety</strong><small>Incident Reporting Portal</small></span></div><p>Need to escalate a cybercrime? Contact <strong>PNP-ACG</strong>, the <strong>NBI</strong>, or <strong>DICT</strong> through their official channels.</p><span>© <?= e(date('Y')) ?> Poblacion Cyber Safety Portal</span></footer>
 <?php require __DIR__ . '/includes/footer.php'; ?>

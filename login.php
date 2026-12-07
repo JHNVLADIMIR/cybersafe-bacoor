@@ -38,7 +38,7 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="auth-layout auth-layout-compact">
     <div class="auth-hero"><span class="eyebrow text-white-50">CYBER SAFETY, TOGETHER</span><div class="auth-hero-icon"><i class="bi bi-shield-lock-fill"></i></div><h1>Your community’s safety desk is one sign-in away.</h1><p>Access reports, case updates, and trusted local advisories.</p><div class="auth-note"><i class="bi bi-lock me-2"></i>Protected access for approved accounts.</div></div>
-    <div class="auth-panel"><div class="auth-form-wrap"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to CIRS</h2><p class="text-muted">Use the email address on your account.</p>
+    <div class="auth-panel">    <div class="auth-form-wrap"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to your account</h2><p class="text-muted">Use the email address on your account.</p>
         <?php if ($error !== ''): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
         <form method="post" class="needs-validation" novalidate>
             <?php csrf_field(); ?>
