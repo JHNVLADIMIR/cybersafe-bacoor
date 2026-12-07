@@ -7,6 +7,9 @@ declare(strict_types=1);
 $isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
     || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
 $cspNonce = base64_encode(random_bytes(18));
+$styleAttributePolicy = csp_allows_inline_style_attributes((string) ($_SERVER['SCRIPT_NAME'] ?? ''))
+    ? "'unsafe-inline'"
+    : "'none'";
 
 if (!headers_sent()) {
     header('X-Frame-Options: DENY');
@@ -21,12 +24,28 @@ if (!headers_sent()) {
         "style-src-elem 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net " .
         "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' " .
         "'sha256-4Hp34kejS2ebnG2znG00qXJODVa0mXDBGtDnbB1o+dk='; " .
-        "style-src-attr 'unsafe-inline'; " .
+        "style-src-attr {$styleAttributePolicy}; " .
         "script-src 'self' 'nonce-{$cspNonce}' https://cdn.jsdelivr.net; connect-src 'self'"
     );
     if ($isHttps) {
         header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     }
+}
+
+/**
+ * Allows runtime style attributes only on pages that need Chart.js or SweetAlert2.
+ */
+function csp_allows_inline_style_attributes(string $scriptPath): bool
+{
+    $scriptPath = str_replace('\\', '/', $scriptPath);
+    $directory = basename(dirname($scriptPath));
+    $script = basename($scriptPath);
+
+    return ($directory === 'admin' && in_array(
+        $script,
+        ['statistics.php', 'registrations.php', 'incident_types.php'],
+        true
+    )) || ($directory === 'officer' && $script === 'advisories.php');
 }
 
 /**

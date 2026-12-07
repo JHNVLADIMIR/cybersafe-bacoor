@@ -8,12 +8,13 @@
 | Check | Result | Notes |
 |---|---|---|
 | `php -l` for every PHP file | PASS | 42 PHP files linted with XAMPP PHP 8.2.12. |
-| Focused regression script | PASS | 31 checks: role allow/deny helpers, report-owner policy, five-failure lockout, CSRF comparison, upload MIME/signature/count/size/provenance rejection, XSS escaping, CSV formula mitigation, password policy, and SQLi-shaped bound input. |
+| Focused regression script | PASS | 32 checks: CSP page scoping, role allow/deny helpers, report-owner policy, five-failure lockout, CSRF comparison, upload MIME/signature/count/size/provenance rejection, XSS escaping, CSV formula mitigation, password policy, and SQLi-shaped bound input. |
 | Migration on existing local DB | PASS | `001_security_hardening.sql` applied once; expected `session_version`, evidence provenance, resident-seen and audit request metadata columns added. |
 | Legacy evidence migration | PASS | `002_evidence_provenance_status.sql` applied; backfill script ran with zero pending legacy rows in the local database. |
 | Demo seed | PASS | 12 sample reports and 2 referral records loaded. |
 | Fresh schema import | PASS | Imported into a temporary validation database; all 9 tables were created and the test database was removed afterward. |
 | Prepared statement mode | PASS | PDO configured with emulated prepares disabled; SQL-injection-shaped email remains a literal bound value in regression test. |
+| Route-specific CSP in browser | PASS | Admin dashboard denies inline style attributes; statistics charts render with the route-specific Chart.js policy; incident-type confirmation modal opens without CSP console errors. |
 
 The PHP script uses a short transaction with a temporary account for lockout behavior and rolls it back. The upload tests validate shared guards/signatures; they do not emulate Apache multipart upload internals.
 

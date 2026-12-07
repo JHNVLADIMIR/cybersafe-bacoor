@@ -31,6 +31,13 @@ check_result('resident allowed resident page', role_allows($resident, ['Resident
 check_result('resident denied officer page', !role_allows($resident, ['Cyber Desk Officer']));
 check_result('officer allowed report staff page', role_allows($officer, ['Cyber Desk Officer', 'Administrator']));
 check_result('administrator allowed audit page', role_allows($admin, ['Administrator']));
+check_result('CSP allows runtime styles only on Chart.js and confirmation pages',
+    csp_allows_inline_style_attributes('/cirs/admin/statistics.php')
+    && csp_allows_inline_style_attributes('/cirs/admin/registrations.php')
+    && csp_allows_inline_style_attributes('/cirs/admin/incident_types.php')
+    && csp_allows_inline_style_attributes('/cirs/officer/advisories.php')
+    && !csp_allows_inline_style_attributes('/cirs/admin/dashboard.php')
+    && !csp_allows_inline_style_attributes('/cirs/resident/submit_report.php'));
 check_result('resident can view own report', can_view_report($resident, 5));
 check_result('resident cannot view another resident report', !can_view_report($resident, 8));
 check_result('officer can view reports', can_view_report($officer, 8));
