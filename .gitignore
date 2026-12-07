@@ -1,0 +1,10 @@
+# Runtime uploads: preserve the evidence directory placeholder only.
+/uploads/evidence/*
+!/uploads/evidence/.gitkeep
+!/uploads/evidence/.htaccess
+
+# Local editor and OS files.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
